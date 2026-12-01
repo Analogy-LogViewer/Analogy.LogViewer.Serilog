@@ -30,7 +30,6 @@
 		<PackageReference Include="Analogy.CommonUtilities" />
 		<PackageReference Include="Analogy.LogViewer.Interfaces" />
 		<PackageReference Include="Analogy.LogViewer.Template" />
-		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="Serilog" />
 	</ItemGroup>
 

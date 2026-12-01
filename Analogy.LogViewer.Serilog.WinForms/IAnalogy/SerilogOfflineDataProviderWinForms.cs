@@ -8,7 +8,6 @@ using Analogy.LogViewer.Serilog.Managers;
 using Analogy.LogViewer.Serilog.WinForms.Properties;
 using Analogy.LogViewer.Template.WinForms;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Drawing;

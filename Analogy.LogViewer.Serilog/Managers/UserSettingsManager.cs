@@ -1,8 +1,8 @@
 ﻿using Analogy.LogViewer.Template.Managers;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 using System;
 using System.IO;
+using System.Text.Json;
 
 namespace Analogy.LogViewer.Serilog.Managers
 {
@@ -10,11 +10,18 @@ namespace Analogy.LogViewer.Serilog.Managers
     {
         private static readonly Lazy<UserSettingsManager> _instance =
             new Lazy<UserSettingsManager>(() => new UserSettingsManager());
+        private static readonly JsonSerializerOptions SerializerOptions = new JsonSerializerOptions
+        {
+            AllowTrailingCommas = true,
+            PropertyNameCaseInsensitive = true,
+            ReadCommentHandling = JsonCommentHandling.Skip,
+        };
+
         public static UserSettingsManager UserSettings { get; set; } = _instance.Value;
         private string LocalSettingFileName { get; } = "AnalogySerilogSettings.json";
 
         public string SerilogPerUserFileSetting => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Analogy.LogViewer", LocalSettingFileName);
-        public SerilogSettings Settings { get; set; }
+        public SerilogSettings Settings { get; set; } = new SerilogSettings();
 
         public UserSettingsManager()
         {
@@ -32,12 +39,8 @@ namespace Analogy.LogViewer.Serilog.Managers
             {
                 try
                 {
-                    var settings = new JsonSerializerSettings
-                    {
-                        ObjectCreationHandling = ObjectCreationHandling.Replace,
-                    };
                     string data = File.ReadAllText(localSettingFileName);
-                    Settings = JsonConvert.DeserializeObject<SerilogSettings>(data, settings);
+                    Settings = JsonSerializer.Deserialize<SerilogSettings>(data, SerializerOptions) ?? new SerilogSettings();
                     if (string.IsNullOrEmpty(Settings.FileOpenDialogFilters))
                     {
                         Settings.FileOpenDialogFilters = "All Supported formats (*.Clef;*.log;*.gz)|*.clef;*.log;*.gz;*.zip|Clef format (*.clef)|*.clef|Plain log text file (*.log)|*.log|GZIP file (*.gz)|*.gz|ZIP file (*.zip)|*.zip";
@@ -77,7 +80,7 @@ namespace Analogy.LogViewer.Serilog.Managers
             {
                 if (Settings.UseApplicationFolderForSettings)
                 {
-                    File.WriteAllText(LocalSettingFileName, JsonConvert.SerializeObject(Settings));
+                    File.WriteAllText(LocalSettingFileName, JsonSerializer.Serialize(Settings, SerializerOptions));
                 }
                 else
                 {
@@ -92,7 +95,7 @@ namespace Analogy.LogViewer.Serilog.Managers
                             LogManager.Instance.LogError($"Error deleting local file: {e.Message}");
                         }
                     }
-                    File.WriteAllText(SerilogPerUserFileSetting, JsonConvert.SerializeObject(Settings));
+                    File.WriteAllText(SerilogPerUserFileSetting, JsonSerializer.Serialize(Settings, SerializerOptions));
                 }
             }
             catch (Exception e)

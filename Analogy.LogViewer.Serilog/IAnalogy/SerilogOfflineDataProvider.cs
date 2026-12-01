@@ -4,7 +4,6 @@ using Analogy.LogViewer.Serilog.DataTypes;
 using Analogy.LogViewer.Serilog.Managers;
 using Analogy.LogViewer.Template;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -13,6 +12,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net.Mime;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -185,7 +185,7 @@ namespace Analogy.LogViewer.Serilog.IAnalogy
         {
             try
             {
-                var jsonObject = JsonConvert.DeserializeObject(jsonData);
+                using JsonDocument document = JsonDocument.Parse(jsonData);
                 IMessageFields fields = new JsonFormatMessageFields();
                 if (jsonData.Contains(fields.Timestamp) && jsonData.Contains(fields.MessageTemplate))
                 {

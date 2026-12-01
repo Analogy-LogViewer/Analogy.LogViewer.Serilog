@@ -1,17 +1,24 @@
 ﻿using Analogy.LogViewer.Serilog.DataTypes;
 using Analogy.LogViewer.Serilog.Managers;
 using Analogy.LogViewer.Serilog.WinForms.Properties;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Windows.Forms;
 
 namespace Analogy.LogViewer.Serilog
 {
     public partial class SerilogUCSettings : UserControl
     {
+        private static readonly JsonSerializerOptions SerializerOptions = new JsonSerializerOptions
+        {
+            AllowTrailingCommas = true,
+            PropertyNameCaseInsensitive = true,
+            ReadCommentHandling = JsonCommentHandling.Skip,
+        };
+
         private SerilogSettings Settings => UserSettingsManager.UserSettings.Settings;
         public SerilogUCSettings()
         {
@@ -77,7 +84,7 @@ namespace Analogy.LogViewer.Serilog
                 SaveSettings();
                 try
                 {
-                    File.WriteAllText(saveFileDialog.FileName, JsonConvert.SerializeObject(Settings));
+                    File.WriteAllText(saveFileDialog.FileName, JsonSerializer.Serialize(Settings, SerializerOptions));
                     MessageBox.Show("File Saved", @"Export settings", MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
                 }
@@ -100,7 +107,7 @@ namespace Analogy.LogViewer.Serilog
                 try
                 {
                     var json = File.ReadAllText(openFileDialog1.FileName);
-                    SerilogSettings settings = JsonConvert.DeserializeObject<SerilogSettings>(json);
+                    SerilogSettings settings = JsonSerializer.Deserialize<SerilogSettings>(json, SerializerOptions) ?? new SerilogSettings();
                     LoadSettings(settings);
                     MessageBox.Show("File Imported. Save settings if desired", @"Import settings", MessageBoxButtons.OK,
                         MessageBoxIcon.Information);

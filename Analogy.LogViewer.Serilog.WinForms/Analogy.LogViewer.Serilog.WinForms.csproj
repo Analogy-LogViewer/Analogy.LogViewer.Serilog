@@ -29,7 +29,6 @@
 		<PackageReference Include="Analogy.LogViewer.Serilog" />
 		<PackageReference Include="Analogy.LogViewer.Template" />
 		<PackageReference Include="Analogy.LogViewer.Template.WinForms" />
-		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="Serilog" />
 		<PackageReference Include="System.Resources.Extensions" />
 	</ItemGroup>

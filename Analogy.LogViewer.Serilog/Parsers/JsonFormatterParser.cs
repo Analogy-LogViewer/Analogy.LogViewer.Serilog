@@ -1,14 +1,13 @@
 ﻿using Analogy.Interfaces;
 using Analogy.Interfaces.DataTypes;
 using Analogy.LogViewer.Serilog.DataTypes;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Serilog;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,17 +16,10 @@ namespace Analogy.LogViewer.Serilog
     public class JsonFormatterParser
     {
         private IMessageFields messageFields;
-        private JsonSerializerSettings JsonSerializerSettings;
 
         public JsonFormatterParser(IMessageFields messageFields)
         {
             this.messageFields = messageFields;
-            JsonSerializerSettings = new JsonSerializerSettings
-            {
-                DateParseHandling = DateParseHandling.DateTimeOffset,
-                DateFormatHandling = DateFormatHandling.IsoDateFormat,
-                DateTimeZoneHandling = DateTimeZoneHandling.Utc,
-            };
         }
         public async Task<IEnumerable<IAnalogyLogMessage>> Process(string fileName, CancellationToken token,
             ILogMessageCreatedHandler messagesHandler)
@@ -50,17 +42,17 @@ namespace Analogy.LogViewer.Serilog
                             {
                                 using (var streamReader = new StreamReader(gzStream, encoding: Encoding.UTF8))
                                 {
-                                    string json;
+                                    string? json;
                                     long count = 0;
                                     while ((json = await streamReader.ReadLineAsync()) != null)
                                     {
-                                        var data = JsonConvert.DeserializeObject(json, JsonSerializerSettings);
-                                        var jo = data as JObject;
-                                        var evt = LogEventReader.ReadFromJObject(jo, messageFields);
+                                        using JsonDocument document = JsonDocument.Parse(json);
+                                        var jsonObject = document.RootElement;
+                                        var evt = LogEventReader.ReadFromJsonElement(jsonObject, messageFields);
                                         {
                                             analogy.Write(evt);
                                             AnalogyLogMessage m = CommonParser.ParseLogEventProperties(evt);
-                                            m.RawText = jo.ToString(Formatting.None);
+                                            m.RawText = JsonSerializer.Serialize(jsonObject);
                                             m.RawTextType = AnalogyRowTextType.JSON;
                                             parsedMessages.Add(m);
                                             messagesHandler.ReportFileReadProgress(new AnalogyFileReadProgress(AnalogyFileReadProgressType.Incremental, 1, count, count));
@@ -72,17 +64,17 @@ namespace Analogy.LogViewer.Serilog
 
                         using (var streamReader = new StreamReader(fileStream, Encoding.UTF8))
                         {
-                            string json;
+                            string? json;
                             long count = 0;
                             while ((json = await streamReader.ReadLineAsync()) != null)
                             {
-                                var data = JsonConvert.DeserializeObject(json, JsonSerializerSettings);
-                                var jo = data as JObject;
-                                var evt = LogEventReader.ReadFromJObject(jo, messageFields);
+                                using JsonDocument document = JsonDocument.Parse(json);
+                                var jsonObject = document.RootElement;
+                                var evt = LogEventReader.ReadFromJsonElement(jsonObject, messageFields);
                                 {
                                     analogy.Write(evt);
                                     AnalogyLogMessage m = CommonParser.ParseLogEventProperties(evt);
-                                    m.RawText = jo.ToString(Formatting.None);
+                                    m.RawText = JsonSerializer.Serialize(jsonObject);
                                     m.RawTextType = AnalogyRowTextType.JSON;
                                     parsedMessages.Add(m);
                                     count++;

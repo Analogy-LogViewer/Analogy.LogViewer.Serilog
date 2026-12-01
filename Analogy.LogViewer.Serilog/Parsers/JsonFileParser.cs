@@ -1,8 +1,6 @@
 ﻿using Analogy.Interfaces;
 using Analogy.Interfaces.DataTypes;
 using Analogy.LogViewer.Serilog.DataTypes;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -10,6 +8,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -18,17 +17,10 @@ namespace Analogy.LogViewer.Serilog
     public class JsonFileParser
     {
         private IMessageFields messageFields;
-        private JsonSerializerSettings JsonSerializerSettings;
 
         public JsonFileParser(IMessageFields messageFields)
         {
             this.messageFields = messageFields;
-            JsonSerializerSettings = new JsonSerializerSettings
-            {
-                DateParseHandling = DateParseHandling.DateTimeOffset,
-                DateFormatHandling = DateFormatHandling.IsoDateFormat,
-                DateTimeZoneHandling = DateTimeZoneHandling.Utc,
-            };
         }
         public async Task<IEnumerable<IAnalogyLogMessage>> Process(string fileName, CancellationToken token, ILogMessageCreatedHandler messagesHandler)
         {
@@ -63,32 +55,37 @@ namespace Analogy.LogViewer.Serilog
                                 }
                             }
 
-                            var data = JsonConvert.DeserializeObject(jsonData, JsonSerializerSettings);
-                            if (data is JObject jo)
+                            using JsonDocument document = JsonDocument.Parse(jsonData);
+                            if (document.RootElement.ValueKind == JsonValueKind.Object)
                             {
-                                var evt = LogEventReader.ReadFromJObject(jo, messageFields);
+                                var jsonObject = document.RootElement;
+                                var evt = LogEventReader.ReadFromJsonElement(jsonObject, messageFields);
                                 analogy.Write(evt);
                                 AnalogyLogMessage m = CommonParser.ParseLogEventProperties(evt);
-                                m.RawText = jo.ToString(Formatting.None);
+                                m.RawText = JsonSerializer.Serialize(jsonObject);
                                 m.RawTextType = AnalogyRowTextType.JSON;
                                 parsedMessages.Add(m);
                                 messagesHandler.ReportFileReadProgress(new AnalogyFileReadProgress(AnalogyFileReadProgressType.Percentage, 1, 1, 1));
                             }
-                            else if (data is JArray arr)
+                            else if (document.RootElement.ValueKind == JsonValueKind.Array)
                             {
-                                for (var i = 0; i < arr.Count; i++)
+                                var array = document.RootElement;
+                                var count = array.GetArrayLength();
+                                var index = 0;
+                                foreach (JsonElement obj in array.EnumerateArray())
                                 {
-                                    var obj = arr[i];
-                                    if (obj is JObject j)
+                                    if (obj.ValueKind == JsonValueKind.Object)
                                     {
-                                        var evt = LogEventReader.ReadFromJObject(j, messageFields);
+                                        var evt = LogEventReader.ReadFromJsonElement(obj, messageFields);
                                         analogy.Write(evt);
                                         AnalogyLogMessage m = CommonParser.ParseLogEventProperties(evt);
-                                        m.RawText = j.ToString(Formatting.None);
+                                        m.RawText = JsonSerializer.Serialize(obj);
                                         m.RawTextType = AnalogyRowTextType.JSON;
                                         parsedMessages.Add(m);
-                                        messagesHandler.ReportFileReadProgress(new AnalogyFileReadProgress(AnalogyFileReadProgressType.Percentage, 1, i, arr.Count));
+                                        messagesHandler.ReportFileReadProgress(new AnalogyFileReadProgress(AnalogyFileReadProgressType.Percentage, 1, index, count));
                                     }
+
+                                    index++;
                                 }
                             }
                         }
@@ -97,7 +94,6 @@ namespace Analogy.LogViewer.Serilog
                     messagesHandler.AppendMessages(parsedMessages, fileName);
                     return parsedMessages;
                 }
-
                 catch (Exception e)
                 {
                     AnalogyLogMessage empty = new AnalogyLogMessage($"Error reading file {fileName}: Error: {e.Message}",

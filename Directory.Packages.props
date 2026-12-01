@@ -9,7 +9,7 @@
     <PackageVersion Include="Analogy.LogViewer.Interfaces" Version="10.0.0" />
     <PackageVersion Include="Analogy.LogViewer.Interfaces.Winforms" Version="10.0.0" />
     <PackageVersion Include="Analogy.LogViewer.Serilog" Version="9.0.7" />
-    <PackageVersion Include="Analogy.LogViewer.Serilog.Sinks" Version="9.0.6" />
+    <PackageVersion Include="Analogy.LogViewer.Serilog.Sinks" Version="10.0.0" />
     <PackageVersion Include="Analogy.LogViewer.Template" Version="10.0.0" />
     <PackageVersion Include="Analogy.LogViewer.Template.WinForms" Version="10.0.0" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
@@ -21,7 +21,7 @@
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
     <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
     <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
-    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.0" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="Serilog" Version="4.4.1" />
     <PackageVersion Include="Serilog.AspNetCore" Version="11.0.0" />
