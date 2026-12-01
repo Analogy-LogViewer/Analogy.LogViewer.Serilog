@@ -27,7 +27,7 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             CancellationTokenSource cts = new CancellationTokenSource();
             string file = Path.Combine(Folder, "log files", fileName);
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-            var messages = (await parser.Process(file, cts.Token, forTesting)).ToList();
+            var messages = (await parser.Process(file, forTesting, cts.Token)).ToList();
             DateTimeOffset dto = DateTimeOffset.Parse(datetimeToParse, System.Globalization.CultureInfo.InvariantCulture);
             Assert.IsTrue(messages.Count == numberOfMessages);
             Assert.IsTrue(messages[0].Date == dto);
@@ -55,7 +55,7 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             CancellationTokenSource cts = new CancellationTokenSource();
             string file = Path.Combine(Folder, "log files", fileName);
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-            var messages = (await parser.Process(file, cts.Token, forTesting)).ToList();
+            var messages = (await parser.Process(file, forTesting, cts.Token)).ToList();
             Assert.IsTrue(messages.Count == numberOfMessages);
             Assert.IsTrue(messages[1].Text == text);
         }

@@ -19,7 +19,7 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             var provider = new SerilogOfflineDataProvider();
             string fileName = Path.Combine(Environment.CurrentDirectory, "log files", "formatException.log");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-            var messages = await provider.Process(fileName, CancellationToken.None, forTesting);
+            var messages = await provider.Process(fileName, forTesting, CancellationToken.None);
             Assert.HasCount(2, messages);
         }
     }
