@@ -13,6 +13,15 @@ updates:
         patterns:
           - "*"
 
+  - package-ecosystem: dotnet-sdk
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "friday"
+      time: "09:00"
+      timezone: "Asia/Jerusalem"
+    open-pull-requests-limit: 10
+
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
