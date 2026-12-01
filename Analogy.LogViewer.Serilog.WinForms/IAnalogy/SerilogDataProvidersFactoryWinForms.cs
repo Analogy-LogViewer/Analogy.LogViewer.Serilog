@@ -15,6 +15,6 @@ namespace Analogy.LogViewer.Serilog.WinForms
 
         public override IEnumerable<IAnalogyDataProvider> DataProviders { get; set; } = new List<IAnalogyDataProvider> { new SerilogOfflineDataProviderWinForms() };
         public Image? GetDataFactorySmallImage(Guid componentId) => Resources.AnalogySerilog16x16;
-        public Image? GetDataFacoryLargeImage(Guid componentId) => Resources.AnalogySerilog32x32;
+        public Image? GetDataFactoryLargeImage(Guid componentId) => Resources.AnalogySerilog32x32;
     }
 }

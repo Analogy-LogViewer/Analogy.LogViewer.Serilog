@@ -1,14 +1,14 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Library</OutputType>
-		<TargetFrameworks>net10.0-windows;net9.0-windows;net8.0-windows;net48</TargetFrameworks>
+		<TargetFrameworks>net11.0-windows;net10.0-windows;net48</TargetFrameworks>
 		<VersionPrefix>9.0.5</VersionPrefix>
 		<VersionSuffix></VersionSuffix>
 		<UseWindowsForms>true</UseWindowsForms>
 		<Authors>Lior Banai</Authors>
 		<Description>Analogy Serilog Parser for Compact Formatting</Description>
-		<Copyright>Lior Banai 2020-2026</Copyright>
+		<Copyright>Lior Banai 2020-2027</Copyright>
 		<PackageProjectUrl>https://github.com/Analogy-LogViewer/Analogy.LogViewer.Serilog</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/Analogy-LogViewer/Analogy.LogViewer.Serilog</RepositoryUrl>
 		<PackageReleaseNotes>Analogy Serilog Parsers</PackageReleaseNotes>
