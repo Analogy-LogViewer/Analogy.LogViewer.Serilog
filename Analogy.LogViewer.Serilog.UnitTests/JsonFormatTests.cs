@@ -22,24 +22,24 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             string fileName = Path.Combine(Folder, "log files", "JsonFileCompactFormat.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
             var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.IsTrue(messages.Count == 2);
-            Assert.IsTrue(messages[0].MachineName == "MY-MACHINE");
-            Assert.IsTrue(messages[1].Text.StartsWith("An unknown error occurred"));
-            Assert.IsTrue((messages[1].Module == "My process"));
+            Assert.AreEqual(2, messages.Count);
+            Assert.IsTrue(string.Equals(messages[0].MachineName, "MY-MACHINE", StringComparison.Ordinal));
+            Assert.IsTrue((messages[1].Text ?? string.Empty).StartsWith("An unknown error occurred", StringComparison.Ordinal));
+            Assert.IsTrue(string.Equals(messages[1].Module, "My process", StringComparison.Ordinal));
         }
 
         [TestMethod]
         public async Task JsonFilePerLineTest()
         {
-            var p = new JsonFormatterParser(new JsonFormatMessageFields());
+            JsonFormatterParser parser = new JsonFormatterParser(new JsonFormatMessageFields());
             CancellationTokenSource cts = new CancellationTokenSource();
             string fileName = Path.Combine(Folder, "log files", "JsonFormatPerLine.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-            var messages = (await p.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.IsTrue(messages.Count == 2);
-            
+            var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
+            Assert.AreEqual(2, messages.Count);
+
             //Assert.IsTrue(messages[0].Text == "Hello, { Name: \"nblumhardt\", Tags: [1, 2, 3] }, 0000007b at 06/07/2016 06:44:57","got"+ messages[0].Text);
-            Assert.IsTrue(messages[0].User == "{ Name: \"nblumhardt\", Tags: [1, 2, 3] }");
+            Assert.IsTrue(string.Equals(messages[0].User, "{ Name: \"nblumhardt\", Tags: [1, 2, 3] }", StringComparison.Ordinal));
         }
 
         [TestMethod]
@@ -50,10 +50,10 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             string fileName = Path.Combine(Folder, "log files", "JsonFormatPerFile.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
             var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.IsTrue(messages.Count == 2);
-            
+            Assert.AreEqual(2, messages.Count);
+
             //Assert.IsTrue(messages[0].Text == "Hello, { Name: \"nblumhardt\", Tags: [1, 2, 3] }, 0000007b at 06/07/2016 06:44:57","got"+ messages[0].Text);
-            Assert.IsTrue(messages[0].User == "{ Name: \"nblumhardt\", Tags: [1, 2, 3] }");
+            Assert.IsTrue(string.Equals(messages[0].User, "{ Name: \"nblumhardt\", Tags: [1, 2, 3] }", StringComparison.Ordinal));
         }
 
         [TestMethod]
@@ -63,18 +63,18 @@ namespace Analogy.LogViewer.Serilog.UnitTests
         {
             string file = Path.Combine(Folder, "log files", fileName);
             var type = SerilogOfflineDataProvider.TryDetectFormat(file);
-            Assert.IsTrue(type == format);
+            Assert.AreEqual(format, type);
         }
 
         [TestMethod]
         public async Task JsonFilePerLineDateTimeWithOffsetTest()
         {
-            var p = new JsonFormatterParser(new JsonFormatMessageFields());
+            JsonFormatterParser parser = new JsonFormatterParser(new JsonFormatMessageFields());
             CancellationTokenSource cts = new CancellationTokenSource();
             string fileName = Path.Combine(Folder, "log files", "JsonFormatPerLine.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-            var messages = (await p.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.IsTrue(messages.Count == 2);
+            var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
+            Assert.AreEqual(2, messages.Count);
         }
 
         //[TestMethod]
@@ -89,44 +89,42 @@ namespace Analogy.LogViewer.Serilog.UnitTests
         //    //Assert.IsTrue(messages[0].Text == "Hello, { Name: \"nblumhardt\", Tags: [1, 2, 3] }, 0000007b at 06/07/2016 06:44:57","got"+ messages[0].Text);
         //    Assert.IsTrue(messages[0].User == "{ Name: \"nblumhardt\", Tags: [1, 2, 3] }");
         //}
-
         [TestMethod]
         public async Task EmptyKeyInPropertyTest()
         {
-            var p = new JsonFormatterParser(new CompactJsonFormatMessageFields());
+            JsonFormatterParser parser = new JsonFormatterParser(new CompactJsonFormatMessageFields());
             CancellationTokenSource cts = new CancellationTokenSource();
             string fileName = Path.Combine(Folder, "log files", "empty_dictionary_key.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-            var messages = (await p.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.IsTrue(messages.Count == 1);
-            Assert.IsTrue(messages[0].Text == "A dictionary: @{ FirstKey: \"FirstItem\", SecondKey: \"SecondItem\", <empty key>: \"\", FourthKey: \"FourthItem\" }");
+            var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
+            Assert.AreEqual(1, messages.Count);
+            Assert.IsTrue(string.Equals(messages[0].Text, "A dictionary: @{ FirstKey: \"FirstItem\", SecondKey: \"SecondItem\", <empty key>: \"\", FourthKey: \"FourthItem\" }", StringComparison.Ordinal));
         }
 
         [TestMethod]
         public async Task JsonFileRendered1PerLineTest()
         {
-            var p = new JsonFormatterParser(new CompactJsonFormatMessageFields());
+            JsonFormatterParser parser = new JsonFormatterParser(new CompactJsonFormatMessageFields());
             CancellationTokenSource cts = new CancellationTokenSource();
             string fileName = Path.Combine(Folder, "log files", "rendered1.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-            var messages = (await p.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.IsTrue(messages.Count == 2);
-
-            Assert.IsTrue(messages[0].Text == "test");
-            Assert.IsTrue(messages[1].Text == "test 2");
+            var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
+            Assert.AreEqual(2, messages.Count);
+            Assert.IsTrue(string.Equals(messages[0].Text, "test", StringComparison.Ordinal));
+            Assert.IsTrue(string.Equals(messages[1].Text, "test 2", StringComparison.Ordinal));
         }
+
         [TestMethod]
         public async Task JsonFileRendered2PerLineTest()
         {
-            var p = new JsonFormatterParser(new CompactJsonFormatMessageFields());
+            JsonFormatterParser parser = new JsonFormatterParser(new CompactJsonFormatMessageFields());
             CancellationTokenSource cts = new CancellationTokenSource();
             string fileName = Path.Combine(Folder, "log files", "rendered2.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-            var messages = (await p.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.IsTrue(messages.Count == 2);
-
-            Assert.IsTrue(messages[0].Text == "test");
-            Assert.IsTrue(messages[1].Text == "test 2");
+            var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
+            Assert.AreEqual(2, messages.Count);
+            Assert.IsTrue(string.Equals(messages[0].Text, "test", StringComparison.Ordinal));
+            Assert.IsTrue(string.Equals(messages[1].Text, "test 2", StringComparison.Ordinal));
         }
     }
 }

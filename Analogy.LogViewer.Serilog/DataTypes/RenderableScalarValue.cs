@@ -7,7 +7,7 @@ namespace Analogy.LogViewer.Serilog.DataTypes
 {
     internal class RenderableScalarValue : ScalarValue
     {
-       private readonly Dictionary<string, string> _renderings = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> renderingsByFormat = new(StringComparer.Ordinal);
 
         public RenderableScalarValue(object? value, List<Rendering> renderings)
             : base(value)
@@ -19,20 +19,19 @@ namespace Analogy.LogViewer.Serilog.DataTypes
 
             foreach (var rendering in renderings)
             {
-                _renderings[rendering.Format] = rendering.Rendered;
+                renderingsByFormat[rendering.Format] = rendering.Rendered;
             }
         }
 
         public override void Render(TextWriter output, string? format = null, IFormatProvider? formatProvider = null)
         {
-            if (format != null && _renderings.TryGetValue(format, out var rendering))
+            if (format != null && renderingsByFormat.TryGetValue(format, out var rendering))
             {
                 output.Write(rendering);
+                return;
             }
-            else
-            {
-                base.Render(output, format, formatProvider);
-            }
+
+            base.Render(output, format, formatProvider);
         }
     }
 }

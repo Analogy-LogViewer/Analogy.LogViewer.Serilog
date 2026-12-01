@@ -88,7 +88,7 @@
             this.btnSave.TabIndex = 1;
             this.btnSave.Text = "Save Settings";
             this.btnSave.UseVisualStyleBackColor = true;
-            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
+            this.btnSave.Click += new System.EventHandler(this.BtnSaveClick);
             // 
             // btnExportSettings
             // 
@@ -99,7 +99,7 @@
             this.btnExportSettings.TabIndex = 2;
             this.btnExportSettings.Text = "Export Settings";
             this.btnExportSettings.UseVisualStyleBackColor = true;
-            this.btnExportSettings.Click += new System.EventHandler(this.btnExportSettings_Click);
+            this.btnExportSettings.Click += new System.EventHandler(this.BtnExportSettingsClick);
             // 
             // txtbSupportedFiles
             // 
@@ -129,7 +129,7 @@
             this.btnImport.TabIndex = 10;
             this.btnImport.Text = "Import settings";
             this.btnImport.UseVisualStyleBackColor = true;
-            this.btnImport.Click += new System.EventHandler(this.btnImport_Click);
+            this.btnImport.Click += new System.EventHandler(this.BtnImportClick);
             // 
             // txtbDirectory
             // 
@@ -158,7 +158,7 @@
             this.btnOpenFolder.TabIndex = 13;
             this.btnOpenFolder.Text = "...";
             this.btnOpenFolder.UseVisualStyleBackColor = true;
-            this.btnOpenFolder.Click += new System.EventHandler(this.btnOpenFolder_Click);
+            this.btnOpenFolder.Click += new System.EventHandler(this.BtnOpenFolderClick);
             // 
             // rbtnCLEF
             // 
@@ -209,7 +209,7 @@
             this.btnTestFilter.TabIndex = 48;
             this.btnTestFilter.Text = "Test";
             this.btnTestFilter.UseVisualStyleBackColor = true;
-            this.btnTestFilter.Click += new System.EventHandler(this.btnTestFilter_Click);
+            this.btnTestFilter.Click += new System.EventHandler(this.BtnTestFilterClick);
             // 
             // tabControlFiles
             // 
@@ -429,7 +429,7 @@
             this.btnDeleteIgnoreColumn.TabIndex = 61;
             this.btnDeleteIgnoreColumn.Text = "Delete";
             this.btnDeleteIgnoreColumn.UseVisualStyleBackColor = true;
-            this.btnDeleteIgnoreColumn.Click += new System.EventHandler(this.btnDeleteIgnoreColumn_Click);
+            this.btnDeleteIgnoreColumn.Click += new System.EventHandler(this.BtnDeleteIgnoreColumnClick);
             // 
             // btnIgnoreColumn
             // 
@@ -440,7 +440,7 @@
             this.btnIgnoreColumn.TabIndex = 60;
             this.btnIgnoreColumn.Text = "Add";
             this.btnIgnoreColumn.UseVisualStyleBackColor = true;
-            this.btnIgnoreColumn.Click += new System.EventHandler(this.btnIgnoreColumn_Click);
+            this.btnIgnoreColumn.Click += new System.EventHandler(this.BtnIgnoreColumnClick);
             // 
             // lstbIgnoreColumn
             // 
@@ -519,7 +519,7 @@
             this.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
             this.Name = "SerilogUCSettings";
             this.Size = new System.Drawing.Size(725, 640);
-            this.Load += new System.EventHandler(this.SerilogUCSettings_Load);
+            this.Load += new System.EventHandler(this.SerilogUCSettingsLoad);
             this.tabControlFiles.ResumeLayout(false);
             this.tabPageFilesGeneral.ResumeLayout(false);
             this.groupBox2.ResumeLayout(false);

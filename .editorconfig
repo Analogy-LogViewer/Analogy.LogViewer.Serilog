@@ -270,6 +270,7 @@ dotnet_diagnostic.MA0134.severity = error
 dotnet_diagnostic.SA1408.severity = error
 dotnet_diagnostic.SA1210.severity = error
 dotnet_diagnostic.SA1122.severity = suggestion
+dotnet_diagnostic.SA0001.severity = silent
 dotnet_diagnostic.SA1108.severity = silent
 dotnet_diagnostic.SA1012.severity = error
 dotnet_diagnostic.SA1500.severity = error
@@ -300,3 +301,13 @@ dotnet_style_require_accessibility_modifiers = for_non_interface_members:silent
 dotnet_code_quality_unused_parameters = all:suggestion
 dotnet_diagnostic.CA2200.severity = error
 dotnet_diagnostic.CA1012.severity = error
+
+# --- Native AOT / Dynamic Code Rules (IL3XXX) ---
+# Calling members marked with RequiresDynamicCode (e.g., MakeGenericType, Emit)
+dotnet_diagnostic.IL3050.severity = error
+# Accessing Assembly.Location or similar APIs that break in single-file/AOT
+dotnet_diagnostic.IL3000.severity = error
+dotnet_diagnostic.IL3001.severity = error
+# Calling P/Invokes with complex structures requiring dynamic marshaling stub generation
+dotnet_diagnostic.IL3051.severity = error
+dotnet_diagnostic.IL3052.severity = error

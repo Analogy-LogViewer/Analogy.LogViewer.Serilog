@@ -62,7 +62,7 @@ namespace Analogy.LogViewer.Serilog
                                 var evt = LogEventReader.ReadFromJsonElement(jsonObject, messageFields);
                                 analogy.Write(evt);
                                 AnalogyLogMessage m = CommonParser.ParseLogEventProperties(evt);
-                                m.RawText = JsonSerializer.Serialize(jsonObject);
+                                m.RawText = jsonObject.GetRawText();
                                 m.RawTextType = AnalogyRowTextType.JSON;
                                 parsedMessages.Add(m);
                                 messagesHandler.ReportFileReadProgress(new AnalogyFileReadProgress(AnalogyFileReadProgressType.Percentage, 1, 1, 1));
@@ -79,7 +79,7 @@ namespace Analogy.LogViewer.Serilog
                                         var evt = LogEventReader.ReadFromJsonElement(obj, messageFields);
                                         analogy.Write(evt);
                                         AnalogyLogMessage m = CommonParser.ParseLogEventProperties(evt);
-                                        m.RawText = JsonSerializer.Serialize(obj);
+                                        m.RawText = obj.GetRawText();
                                         m.RawTextType = AnalogyRowTextType.JSON;
                                         parsedMessages.Add(m);
                                         messagesHandler.ReportFileReadProgress(new AnalogyFileReadProgress(AnalogyFileReadProgressType.Percentage, 1, index, count));

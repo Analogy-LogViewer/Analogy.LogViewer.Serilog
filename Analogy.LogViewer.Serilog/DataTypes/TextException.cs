@@ -18,17 +18,27 @@ namespace Analogy.LogViewer.Serilog.DataTypes
 {
     internal class TextException : Exception
     {
-        private readonly string _text;
+        private readonly string? text;
 
-        public TextException(string text)
-            : base("This exception type provides ToString() access to details only.")
+        public TextException()
         {
-            _text = text;
+        }
+
+        public TextException(string message)
+            : base(message)
+        {
+            text = message;
+        }
+
+        public TextException(string message, Exception innerException)
+            : base(message, innerException)
+        {
+            text = message;
         }
 
         public override string ToString()
         {
-            return _text;
+            return text ?? base.ToString();
         }
     }
 }

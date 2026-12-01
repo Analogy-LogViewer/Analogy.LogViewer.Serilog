@@ -30,6 +30,7 @@ namespace Analogy.LogViewer.Serilog.DataTypes
             {
                 name = "<empty key>";
             }
+
             return new LogEventProperty(name, CreatePropertyValue(value, renderings));
         }
 
@@ -44,20 +45,24 @@ namespace Analogy.LogViewer.Serilog.DataTypes
             {
                 value.TryGetProperty(TypeTagPropertyName, out JsonElement typeTag);
                 return new StructureValue(
-                    value.EnumerateObject().Where(kvp => kvp.Name != TypeTagPropertyName).Select(kvp => CreateProperty(kvp.Name, kvp.Value, null)),
+                    value.EnumerateObject()
+                        .Where(property => !string.Equals(property.Name, TypeTagPropertyName, StringComparison.Ordinal))
+                        .Select(property => CreateProperty(property.Name, property.Value, null)),
                     typeTag.ValueKind == JsonValueKind.String ? typeTag.GetString() : null);
             }
 
             if (value.ValueKind == JsonValueKind.Array)
             {
-                return new SequenceValue(value.EnumerateArray().Select(v => CreatePropertyValue(v, null)));
+                return new SequenceValue(value.EnumerateArray().Select(element => CreatePropertyValue(element, null)));
             }
 
             var raw = GetScalarValue(value);
+            if (renderings != null && renderings.Any())
+            {
+                return new RenderableScalarValue(raw, renderings);
+            }
 
-            return renderings != null && renderings.Any() ?
-                new RenderableScalarValue(raw, renderings) :
-                new ScalarValue(raw);
+            return new ScalarValue(raw);
         }
 
         private static object? GetScalarValue(JsonElement value)

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using Serilog.Events;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Globalization;
 
 namespace Analogy.LogViewer.Serilog
 {
@@ -17,126 +17,121 @@ namespace Analogy.LogViewer.Serilog
 
         public static AnalogyLogMessage ParseLogEventProperties(LogEvent evt)
         {
-            AnalogyLogMessage m = new AnalogyLogMessage();
+            AnalogyLogMessage message = new AnalogyLogMessage();
 
             switch (evt.Level)
             {
                 case LogEventLevel.Verbose:
-                    m.Level = AnalogyLogLevel.Verbose;
+                    message.Level = AnalogyLogLevel.Verbose;
                     break;
                 case LogEventLevel.Debug:
-                    m.Level = AnalogyLogLevel.Debug;
+                    message.Level = AnalogyLogLevel.Debug;
                     break;
                 case LogEventLevel.Information:
-                    m.Level = AnalogyLogLevel.Information;
+                    message.Level = AnalogyLogLevel.Information;
                     break;
                 case LogEventLevel.Warning:
-                    m.Level = AnalogyLogLevel.Warning;
+                    message.Level = AnalogyLogLevel.Warning;
                     break;
                 case LogEventLevel.Error:
-                    m.Level = AnalogyLogLevel.Error;
+                    message.Level = AnalogyLogLevel.Error;
                     break;
                 case LogEventLevel.Fatal:
-                    m.Level = AnalogyLogLevel.Critical;
+                    message.Level = AnalogyLogLevel.Critical;
                     break;
                 default:
-                    {
-                        LogManager.Instance.LogWarning("invalid log level:" + evt.Level);
-                        m.Level = AnalogyLogLevel.Unknown;
-                        break;
-                    }
+                    LogManager.Instance.LogWarning("invalid log level:" + evt.Level);
+                    message.Level = AnalogyLogLevel.Unknown;
+                    break;
             }
 
-            m.Date = evt.Timestamp;
-            m.Text = AnalogySink.output;
-            if (evt.Properties.TryGetValue(Constants.ProcessName, out var processName))
+            message.Date = evt.Timestamp;
+            message.Text = AnalogySink.Output;
+            if (evt.Properties.TryGetValue(Constants.ProcessName, out var processName)
+                && processName is ScalarValue { Value: string processNameString })
             {
-                if (processName is ScalarValue { Value: string processNameString })
-                {
-                    m.Module = processNameString;
-                }
+                message.Module = processNameString;
             }
 
             if (evt.Properties.TryGetValue(Constants.Source, out var sourceContext))
             {
-                if (sourceContext is ScalarValue { Value: string sourceContextString })
-                {
-                    m.Source = sourceContextString;
-                }
-                else
-                {
-                    m.Source = sourceContext.ToString(null, System.Globalization.CultureInfo.InvariantCulture);
-                }
+                message.Source = sourceContext is ScalarValue { Value: string sourceContextString }
+                    ? sourceContextString
+                    : sourceContext.ToString(null, CultureInfo.InvariantCulture);
             }
 
-            if (evt.Properties.TryGetValue(Constants.ThreadId, out var threadId))
+            if (evt.Properties.TryGetValue(Constants.ThreadId, out var threadId)
+                && threadId is ScalarValue threadScalarValue)
             {
-                if (threadId is ScalarValue scalarValue)
+                message.ThreadId = threadScalarValue.Value switch
                 {
-                    m.ThreadId = scalarValue.Value switch
-                    {
-                        int intValue => intValue,
-                        long longValue and <= int.MaxValue => (int)longValue,
-                        _ => m.ThreadId,
-                    };
-                }
-            }
-            if (evt.Properties.TryGetValue(Constants.ProcessId, out var processId))
-            {
-                if (processId is ScalarValue scalarValue)
-                {
-                    m.ProcessId = scalarValue.Value switch
-                    {
-                        int intValue => intValue,
-                        long longValue and <= int.MaxValue => (int)longValue,
-                        _ => m.ProcessId,
-                    };
-                }
-            }
-            if (evt.Properties.TryGetValue(Constants.MachineName, out var machineName))
-            {
-                if (machineName is ScalarValue { Value: string machineNameString })
-                {
-                    m.MachineName = machineNameString;
-                }
-            }
-            if (evt.Properties.TryGetValue(Constants.EnvironmentUserName, out var environmentUserName))
-            {
-                if (environmentUserName is ScalarValue { Value: string environmentUserNameString})
-                {
-                    m.User = environmentUserNameString;
-                }
-            }
-            if (evt.Properties.TryGetValue(Constants.User, out var environmentUser))
-            {
-                m.User = environmentUser switch
-                {
-                    ScalarValue { Value: string environmentUserString } scalarValue => environmentUserString,
-                    StructureValue structure => structure.ToString(null,
-                        System.Globalization.CultureInfo.InvariantCulture),
-                    _ => m.User,
+                    int intValue => intValue,
+                    long longValue and <= int.MaxValue => (int)longValue,
+                    _ => message.ThreadId,
                 };
             }
+
+            if (evt.Properties.TryGetValue(Constants.ProcessId, out var processId)
+                && processId is ScalarValue processScalarValue)
+            {
+                message.ProcessId = processScalarValue.Value switch
+                {
+                    int intValue => intValue,
+                    long longValue and <= int.MaxValue => (int)longValue,
+                    _ => message.ProcessId,
+                };
+            }
+
+            if (evt.Properties.TryGetValue(Constants.MachineName, out var machineName)
+                && machineName is ScalarValue { Value: string machineNameString })
+            {
+                message.MachineName = machineNameString;
+            }
+
+            if (evt.Properties.TryGetValue(Constants.EnvironmentUserName, out var environmentUserName)
+                && environmentUserName is ScalarValue { Value: string environmentUserNameString })
+            {
+                message.User = environmentUserNameString;
+            }
+
+            if (evt.Properties.TryGetValue(Constants.User, out var environmentUser))
+            {
+                message.User = environmentUser switch
+                {
+                    ScalarValue { Value: string environmentUserString } => environmentUserString,
+                    StructureValue structure => structure.ToString(null, CultureInfo.InvariantCulture),
+                    _ => message.User,
+                };
+            }
+
+            HashSet<string> excludedProperties = new HashSet<string>(StringComparer.Ordinal)
+            {
+                Constants.EnvironmentUserName,
+                Constants.Source,
+                Constants.ThreadId,
+                Constants.ProcessName,
+                Constants.MachineName,
+                Constants.User,
+                Constants.ProcessId,
+            };
+
+            HashSet<string> ignoredAttributes = new HashSet<string>(UserSettingsManager.UserSettings.Settings.IgnoredAttributes, StringComparer.Ordinal);
             foreach (KeyValuePair<string, LogEventPropertyValue> property in evt.Properties)
             {
-                if (property.Key.Equals(Constants.EnvironmentUserName) ||
-                    property.Key.Equals(Constants.Source) ||
-                    property.Key.Equals(Constants.ThreadId) ||
-                    property.Key.Equals(Constants.ProcessName) ||
-                    property.Key.Equals(Constants.MachineName) ||
-                    property.Key.Equals(Constants.User) ||
-                    property.Key.Equals(Constants.ProcessId) ||
-                    UserSettingsManager.UserSettings.Settings.IgnoredAttributes.Contains(property.Key))
+                if (excludedProperties.Contains(property.Key) || ignoredAttributes.Contains(property.Key))
                 {
                     continue;
                 }
 
-                var key = property.Key.Equals(DatePropertyName, StringComparison.OrdinalIgnoreCase)
+                var key = string.Equals(property.Key, DatePropertyName, StringComparison.OrdinalIgnoreCase)
                     ? DatePropertyAlias
                     : property.Key;
-                m.AddOrReplaceAdditionalProperty(key, property.Value.ToString(null, System.Globalization.CultureInfo.InvariantCulture));
+#pragma warning disable MA0002
+                message.AddOrReplaceAdditionalProperty(key, property.Value.ToString(null, CultureInfo.InvariantCulture));
+#pragma warning restore MA0002
             }
-            return m;
+
+            return message;
         }
     }
 }

@@ -2,6 +2,7 @@
 using Analogy.Interfaces.DataTypes;
 using Analogy.LogViewer.Serilog.DataTypes;
 using Serilog;
+using Serilog.Events;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,12 +15,8 @@ namespace Analogy.LogViewer.Serilog
 {
     public class CompactJsonFormatParser
     {
-        private static IMessageFields messageFields;
+        private static readonly IMessageFields MessageFields = new CompactJsonFormatMessageFields();
 
-        static CompactJsonFormatParser()
-        {
-            messageFields = new CompactJsonFormatMessageFields();
-        }
         public async Task<IEnumerable<IAnalogyLogMessage>> Process(string fileName, CancellationToken token, ILogMessageCreatedHandler messagesHandler)
         {
             var messages = await Task<IEnumerable<IAnalogyLogMessage>>.Factory.StartNew(() =>
@@ -41,14 +38,19 @@ namespace Analogy.LogViewer.Serilog
                                     using (var streamReader = new StreamReader(gzStream, encoding: Encoding.UTF8))
                                     {
                                         long count = 0;
-                                        var reader = new LogEventReader(streamReader, messageFields);
+                                        using var reader = new LogEventReader(streamReader, MessageFields);
                                         while (reader.TryRead(out var result) && !token.IsCancellationRequested)
                                         {
-                                            analogy.Write(result.Evt);
-                                            AnalogyLogMessage m = CommonParser.ParseLogEventProperties(result.Evt);
-                                            m.RawText = result.Line;
-                                            m.RawTextType = AnalogyRowTextType.JSON;
-                                            parsedMessages.Add(m);
+                                            if (result.Evt is not LogEvent evt)
+                                            {
+                                                continue;
+                                            }
+
+                                            analogy.Write(evt);
+                                            AnalogyLogMessage message = CommonParser.ParseLogEventProperties(evt);
+                                            message.RawText = result.Line;
+                                            message.RawTextType = AnalogyRowTextType.JSON;
+                                            parsedMessages.Add(message);
                                             count++;
                                             messagesHandler.ReportFileReadProgress(new AnalogyFileReadProgress(AnalogyFileReadProgressType.Incremental, 1, count, count));
                                         }
@@ -61,15 +63,20 @@ namespace Analogy.LogViewer.Serilog
 
                             using (var streamReader = new StreamReader(fileStream, encoding: Encoding.UTF8))
                             {
-                                var reader = new LogEventReader(streamReader, messageFields);
+                                using var reader = new LogEventReader(streamReader, MessageFields);
                                 long count = 0;
                                 while (reader.TryRead(out var result))
                                 {
-                                    analogy.Write(result.Evt);
-                                    AnalogyLogMessage m = CommonParser.ParseLogEventProperties(result.Evt);
-                                    m.RawText = result.Line;
-                                    m.RawTextType = AnalogyRowTextType.JSON;
-                                    parsedMessages.Add(m);
+                                    if (result.Evt is not LogEvent evt)
+                                    {
+                                        continue;
+                                    }
+
+                                    analogy.Write(evt);
+                                    AnalogyLogMessage message = CommonParser.ParseLogEventProperties(evt);
+                                    message.RawText = result.Line;
+                                    message.RawTextType = AnalogyRowTextType.JSON;
+                                    parsedMessages.Add(message);
                                     count++;
                                     messagesHandler.ReportFileReadProgress(new AnalogyFileReadProgress(AnalogyFileReadProgressType.Incremental, 1, count, count));
                                 }

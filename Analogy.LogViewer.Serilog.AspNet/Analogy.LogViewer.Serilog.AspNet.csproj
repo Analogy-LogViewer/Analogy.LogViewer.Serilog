@@ -4,8 +4,11 @@
 		<TargetFrameworks>net11.0;net10.0</TargetFrameworks>
 		<VersionPrefix>10.0.0</VersionPrefix>
 		<VersionSuffix></VersionSuffix>
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 	</PropertyGroup>
-
+	<PropertyGroup Condition=" '$(TargetFramework)' == 'net11.0' or '$(TargetFramework)' == 'net10.0' ">
+		<IsAotCompatible>false</IsAotCompatible>
+	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="Analogy.LogViewer.Serilog.Sinks" />
 		<PackageReference Include="Serilog.AspNetCore" />

@@ -19,26 +19,24 @@ namespace Analogy.LogViewer.Serilog
             ReadCommentHandling = JsonCommentHandling.Skip,
         };
 
+        private static readonly SerilogSettingsWinFormsJsonSerializerContext SerializerContext = new SerilogSettingsWinFormsJsonSerializerContext(SerializerOptions);
         private SerilogSettings Settings => UserSettingsManager.UserSettings.Settings;
+
         public SerilogUCSettings()
         {
             InitializeComponent();
         }
 
-        private void btnSave_Click(object sender, EventArgs e)
+        private void BtnSaveClick(object sender, EventArgs e)
         {
             SaveSettings();
         }
+
         public void SaveSettings()
         {
-#if NETCOREAPP3_1 || NET
-            Settings.SupportFormats = txtbSupportedFiles.Text.Split(";", StringSplitOptions.RemoveEmptyEntries).ToList();
-#else
-            Settings.SupportFormats = txtbSupportedFiles.Text.Split(new[] { ";" }, StringSplitOptions.RemoveEmptyEntries).ToList();
-#endif
+            Settings.SupportFormats = txtbSupportedFiles.Text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).ToList();
             Settings.Directory = txtbDirectory.Text;
             Settings.FileOpenDialogFilters = txtbOpenFileFilters.Text;
-            Settings.SupportFormats = txtbSupportedFiles.Text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).ToList();
             Settings.IgnoredAttributes = lstbIgnoreColumn.Items.Count > 0 ? lstbIgnoreColumn.Items.Cast<string>().ToList() : new List<string>();
             Settings.FileFormatDetection = rbDetectionModeAutomatic.Checked
                 ? FileFormatDetection.Automatic
@@ -46,7 +44,7 @@ namespace Analogy.LogViewer.Serilog
             if (rbtnReset.Checked)
             {
                 Settings.Format = FileFormat.Unknown;
-                rtxtExample.Text = "";
+                rtxtExample.Text = string.Empty;
             }
             else if (rbtnCLEF.Checked)
             {
@@ -73,56 +71,57 @@ namespace Analogy.LogViewer.Serilog
             UserSettingsManager.UserSettings.Save();
         }
 
-        private void btnExportSettings_Click(object sender, EventArgs e)
+        private void BtnExportSettingsClick(object sender, EventArgs e)
         {
-            SaveFileDialog saveFileDialog = new SaveFileDialog();
-            saveFileDialog.Filter = "Analogy Serilog Settings (*.serilogsettings)|*.serilogsettings";
-            saveFileDialog.Title = @"Export settings";
+            SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Filter = "Analogy Serilog Settings (*.serilogsettings)|*.serilogsettings",
+                Title = @"Export settings",
+            };
 
             if (saveFileDialog.ShowDialog(this) == DialogResult.OK)
             {
                 SaveSettings();
                 try
                 {
-                    File.WriteAllText(saveFileDialog.FileName, JsonSerializer.Serialize(Settings, SerializerOptions));
-                    MessageBox.Show("File Saved", @"Export settings", MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    File.WriteAllText(saveFileDialog.FileName, JsonSerializer.Serialize(Settings, SerializerContext.SerilogSettings));
+                    MessageBox.Show("File Saved", @"Export settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error Export: " + ex.Message, @"Error Saving file", MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
+                    MessageBox.Show("Error Export: " + ex.Message, @"Error Saving file", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
-        private void btnImport_Click(object sender, EventArgs e)
+        private void BtnImportClick(object sender, EventArgs e)
         {
-            OpenFileDialog openFileDialog1 = new OpenFileDialog();
-            openFileDialog1.Filter = "Analogy Serilog Settings (*.Json)|*.json";
-            openFileDialog1.Title = @"Import Serilog settings";
-            openFileDialog1.Multiselect = true;
-            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            OpenFileDialog openFileDialog = new OpenFileDialog
+            {
+                Filter = "Analogy Serilog Settings (*.Json)|*.json",
+                Title = @"Import Serilog settings",
+                Multiselect = true,
+            };
+
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
             {
                 try
                 {
-                    var json = File.ReadAllText(openFileDialog1.FileName);
-                    SerilogSettings settings = JsonSerializer.Deserialize<SerilogSettings>(json, SerializerOptions) ?? new SerilogSettings();
+                    var json = File.ReadAllText(openFileDialog.FileName);
+                    SerilogSettings settings = JsonSerializer.Deserialize(json, SerializerContext.SerilogSettings) ?? new SerilogSettings();
                     LoadSettings(settings);
-                    MessageBox.Show("File Imported. Save settings if desired", @"Import settings", MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    MessageBox.Show("File Imported. Save settings if desired", @"Import settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error Import: " + ex.Message, @"Error Import file", MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
+                    MessageBox.Show("Error Import: " + ex.Message, @"Error Import file", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
         private void LoadSettings(SerilogSettings logSettings)
         {
-            if (Settings.UseApplicationFolderForSettings)
+            if (logSettings.UseApplicationFolderForSettings)
             {
                 rbtnApplicationFolder.Checked = true;
             }
@@ -130,49 +129,47 @@ namespace Analogy.LogViewer.Serilog
             {
                 rbtnPerUser.Checked = true;
             }
+
             txtbDirectory.Text = logSettings.Directory;
             txtbOpenFileFilters.Text = logSettings.FileOpenDialogFilters;
             txtbSupportedFiles.Text = string.Join(";", logSettings.SupportFormats.ToList());
             lstbIgnoreColumn.Items.Clear();
             lstbIgnoreColumn.Items.AddRange(logSettings.IgnoredAttributes.ToArray());
-            rbtnCLEF.Checked = Settings.Format == FileFormat.CompactJsonFormatPerLine;
-            rbtnJsonPerLine.Checked = Settings.Format == FileFormat.JsonFormatPerLine;
-            rbtnCompactJsonFile.Checked = Settings.Format == FileFormat.CompactJsonFormatPerFile;
-            rbtnJsonFile.Checked = Settings.Format == FileFormat.JsonFormatFile;
-            rbtnReset.Checked = Settings.Format == FileFormat.Unknown;
-            rbDetectionModeAutomatic.Checked = Settings.FileFormatDetection == FileFormatDetection.Automatic;
-            rbDetectionModeManual.Checked = Settings.FileFormatDetection == FileFormatDetection.Manual;
+            rbtnCLEF.Checked = logSettings.Format == FileFormat.CompactJsonFormatPerLine;
+            rbtnJsonPerLine.Checked = logSettings.Format == FileFormat.JsonFormatPerLine;
+            rbtnCompactJsonFile.Checked = logSettings.Format == FileFormat.CompactJsonFormatPerFile;
+            rbtnJsonFile.Checked = logSettings.Format == FileFormat.JsonFormatFile;
+            rbtnReset.Checked = logSettings.Format == FileFormat.Unknown;
+            rbDetectionModeAutomatic.Checked = logSettings.FileFormatDetection == FileFormatDetection.Automatic;
+            rbDetectionModeManual.Checked = logSettings.FileFormatDetection == FileFormatDetection.Manual;
         }
 
-        private void btnOpenFolder_Click(object sender, EventArgs e)
+        private void BtnOpenFolderClick(object sender, EventArgs e)
         {
-            using (var fbd = new FolderBrowserDialog())
+            using FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog();
+            DialogResult result = folderBrowserDialog.ShowDialog();
+            if (result == DialogResult.OK && !string.IsNullOrWhiteSpace(folderBrowserDialog.SelectedPath))
             {
-                DialogResult result = fbd.ShowDialog();
-
-                if (result == DialogResult.OK && !string.IsNullOrWhiteSpace(fbd.SelectedPath))
-                {
-                    txtbDirectory.Text = fbd.SelectedPath;
-                }
+                txtbDirectory.Text = folderBrowserDialog.SelectedPath;
             }
         }
 
-        private void SerilogUCSettings_Load(object sender, EventArgs e)
+        private void SerilogUCSettingsLoad(object sender, EventArgs e)
         {
             LoadSettings(UserSettingsManager.UserSettings.Settings);
         }
 
-        private void btnTestFilter_Click(object sender, EventArgs e)
+        private void BtnTestFilterClick(object sender, EventArgs e)
         {
             try
             {
-                OpenFileDialog openFileDialog1 = new OpenFileDialog
+                OpenFileDialog openFileDialog = new OpenFileDialog
                 {
                     Filter = txtbOpenFileFilters.Text,
                     Title = @"Test Open Files",
                     Multiselect = true,
                 };
-                openFileDialog1.ShowDialog(this);
+                openFileDialog.ShowDialog(this);
             }
             catch (Exception exception)
             {
@@ -180,7 +177,7 @@ namespace Analogy.LogViewer.Serilog
             }
         }
 
-        private void btnIgnoreColumn_Click(object sender, EventArgs e)
+        private void BtnIgnoreColumnClick(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(txtbIgnoreColumn.Text))
             {
@@ -190,9 +187,9 @@ namespace Analogy.LogViewer.Serilog
             lstbIgnoreColumn.Items.Add(txtbIgnoreColumn.Text);
         }
 
-        private void btnDeleteIgnoreColumn_Click(object sender, EventArgs e)
+        private void BtnDeleteIgnoreColumnClick(object sender, EventArgs e)
         {
-            if (lstbIgnoreColumn.SelectedItem is string ignore)
+            if (lstbIgnoreColumn.SelectedItem is string)
             {
                 lstbIgnoreColumn.Items.Remove(lstbIgnoreColumn.SelectedItem);
             }

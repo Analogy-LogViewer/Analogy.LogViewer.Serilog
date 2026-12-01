@@ -4,9 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 
 namespace Analogy.LogViewer.Serilog.AspNet
@@ -21,6 +19,7 @@ namespace Analogy.LogViewer.Serilog.AspNet
         public IConfiguration Configuration { get; }
 
         // This method gets called by the runtime. Use this method to add services to the container.
+        [RequiresUnreferencedCode("MVC does not currently support trimming or native AOT.")]
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllersWithViews();
@@ -36,6 +35,7 @@ namespace Analogy.LogViewer.Serilog.AspNet
                 logger.LogInformation("test {i}", i);
                 await Task.Delay(250);
             }
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -44,12 +44,10 @@ namespace Analogy.LogViewer.Serilog.AspNet
             {
                 app.UseExceptionHandler("/Home/Error");
             }
+
             app.UseStaticFiles();
-
             app.UseRouting();
-
             app.UseAuthorization();
-
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

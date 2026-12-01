@@ -15,6 +15,7 @@ namespace Analogy.LogViewer.Serilog.UnitTests
     public class CompactJsonFormatTests
     {
         private string Folder { get; } = Environment.CurrentDirectory;
+
         [TestMethod]
         [DataRow("CompactJsonFormat.clef", 4, "2016-10-12T04:46:58.0554314Z")]
         [DataRow("CompactJsonFormatSourceContextTest.clef", 2, "2020-06-18T18:03:19.2248275Z")]
@@ -23,14 +24,14 @@ namespace Analogy.LogViewer.Serilog.UnitTests
         public async Task OfflineProviderParserTimestampTest(string fileName, int numberOfMessages, string datetimeToParse)
         {
             SerilogOfflineDataProvider parser = new SerilogOfflineDataProvider();
-            UserSettingsManager.UserSettings.Settings.SupportFormats= new List<string> { "*.Clef", "*.log", "*.gz", "*.zip" };
+            UserSettingsManager.UserSettings.Settings.SupportFormats = new List<string> { "*.Clef", "*.log", "*.gz", "*.zip" };
             CancellationTokenSource cts = new CancellationTokenSource();
             string file = Path.Combine(Folder, "log files", fileName);
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
             var messages = (await parser.Process(file, forTesting, cts.Token)).ToList();
             DateTimeOffset dto = DateTimeOffset.Parse(datetimeToParse, System.Globalization.CultureInfo.InvariantCulture);
-            Assert.IsTrue(messages.Count == numberOfMessages);
-            Assert.IsTrue(messages[0].Date == dto);
+            Assert.AreEqual(numberOfMessages, messages.Count);
+            Assert.AreEqual(dto, messages[0].Date);
         }
 
         [TestMethod]
@@ -42,8 +43,9 @@ namespace Analogy.LogViewer.Serilog.UnitTests
         {
             string file = Path.Combine(Folder, "log files", fileName);
             var type = SerilogOfflineDataProvider.TryDetectFormat(file);
-            Assert.IsTrue(type == FileFormat.CompactJsonFormatPerLine);
+            Assert.AreEqual(FileFormat.CompactJsonFormatPerLine, type);
         }
+
         [TestMethod]
 
         // [DataRow("rendered1.clef", 2, "test 2")]
@@ -56,8 +58,8 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             string file = Path.Combine(Folder, "log files", fileName);
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
             var messages = (await parser.Process(file, forTesting, cts.Token)).ToList();
-            Assert.IsTrue(messages.Count == numberOfMessages);
-            Assert.IsTrue(messages[1].Text == text);
+            Assert.AreEqual(numberOfMessages, messages.Count);
+            Assert.IsTrue(string.Equals(messages[1].Text, text, StringComparison.Ordinal));
         }
 
         [TestMethod]
@@ -68,8 +70,8 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             string fileName = Path.Combine(Folder, "log files", "CompactJsonFormat.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
             var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.IsTrue(messages.Count == 4);
-            Assert.IsTrue(messages[0].Text == "Hello, { Name: \"nblumhardt\", Id: 101 }");
+            Assert.AreEqual(4, messages.Count);
+            Assert.IsTrue(string.Equals(messages[0].Text, "Hello, { Name: \"nblumhardt\", Id: 101 }", StringComparison.Ordinal));
         }
 
         // Test reading the (optional) source context
@@ -80,25 +82,23 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             CancellationTokenSource cts = new CancellationTokenSource();
             string fileName = Path.Combine(Folder, "log files", "CompactJsonFormatSourceContextTest.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
-
             var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
-
-            Assert.AreEqual(2, messages.Count());
+            Assert.AreEqual(2, messages.Count);
 
             // The first event doesn't have a source context
-            var firstEvent = messages.ElementAt(0);
-            Assert.AreEqual("Hello, Serilog!", firstEvent.Text);
-            Assert.AreEqual(string.Empty, firstEvent.Source);
+            var firstEvent = messages[0];
+            Assert.IsTrue(string.Equals(firstEvent.Text, "Hello, Serilog!", StringComparison.Ordinal));
+            Assert.IsTrue(string.Equals(firstEvent.Source, string.Empty, StringComparison.Ordinal));
             Assert.AreEqual(1, firstEvent.ThreadId);
             Assert.IsNotNull(firstEvent.Module);
             Assert.IsNotNull(firstEvent.FileName);
             Assert.IsNotNull(firstEvent.User);
             Assert.IsNotNull(firstEvent.MethodName);
-            
+
             // The second event should have a source context
-            var secondEvent = messages.ElementAt(1);
-            Assert.AreEqual("Contextual Log", secondEvent.Text);
-            Assert.AreEqual("SerilogLogging.Program", secondEvent.Source);
+            var secondEvent = messages[1];
+            Assert.IsTrue(string.Equals(secondEvent.Text, "Contextual Log", StringComparison.Ordinal));
+            Assert.IsTrue(string.Equals(secondEvent.Source, "SerilogLogging.Program", StringComparison.Ordinal));
             Assert.AreEqual(1, secondEvent.ThreadId);
             Assert.IsNotNull(secondEvent.Module);
             Assert.IsNotNull(secondEvent.FileName);
@@ -114,11 +114,13 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             string fileName = Path.Combine(Folder, "log files", "CompactJsonFormatTestColumns.clef");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
             var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.AreEqual(4, messages.Count());
-            
+            Assert.AreEqual(4, messages.Count);
+
             // The first event doesn't have a source context
-            Assert.IsTrue(messages[0].MachineName == "Test");
-            Assert.IsTrue(messages[1].AdditionalProperties["CustomProperty"] == "\"Custom Value\"");
+            Assert.IsTrue(string.Equals(messages[0].MachineName, "Test", StringComparison.Ordinal));
+            Assert.IsNotNull(messages[1].AdditionalProperties);
+            Assert.IsTrue(messages[1].AdditionalProperties!.TryGetValue("CustomProperty", out var customProperty));
+            Assert.IsTrue(string.Equals(customProperty, "\"Custom Value\"", StringComparison.Ordinal));
         }
 
         [TestMethod]
@@ -129,10 +131,12 @@ namespace Analogy.LogViewer.Serilog.UnitTests
             string fileName = Path.Combine(Folder, "log files", "CompactJsonFormat.gz");
             MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
             var messages = (await parser.Process(fileName, cts.Token, forTesting)).ToList();
-            Assert.AreEqual(4, messages.Count());
-            
+            Assert.AreEqual(4, messages.Count);
+
             // The first event doesn't have a source context
-            Assert.IsTrue(messages[2].AdditionalProperties["Tags"] == "[\"test\", \"orange\"]");
+            Assert.IsNotNull(messages[2].AdditionalProperties);
+            Assert.IsTrue(messages[2].AdditionalProperties!.TryGetValue("Tags", out var tags));
+            Assert.IsTrue(string.Equals(tags, "[\"test\", \"orange\"]", StringComparison.Ordinal));
         }
 
         [TestMethod]
@@ -148,11 +152,12 @@ namespace Analogy.LogViewer.Serilog.UnitTests
                 CancellationTokenSource cts = new CancellationTokenSource();
                 MessageHandlerForTesting forTesting = new MessageHandlerForTesting();
                 var messages = (await parser.Process(tempFile, cts.Token, forTesting)).ToList();
-
                 Assert.AreEqual(1, messages.Count);
                 Assert.AreEqual(DateTimeOffset.Parse("2026-10-15T18:40:26.5929398Z", System.Globalization.CultureInfo.InvariantCulture), messages[0].Date);
-                Assert.IsTrue(messages[0].AdditionalProperties.ContainsKey("Date (property)"));
-                Assert.IsFalse(messages[0].AdditionalProperties.ContainsKey("Date"));
+                Assert.IsNotNull(messages[0].AdditionalProperties);
+                var additionalProperties = messages[0].AdditionalProperties!;
+                Assert.IsTrue(additionalProperties.ContainsKey("Date (property)"));
+                Assert.IsFalse(additionalProperties.ContainsKey("Date"));
             }
             finally
             {

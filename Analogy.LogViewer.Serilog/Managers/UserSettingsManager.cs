@@ -8,7 +8,7 @@ namespace Analogy.LogViewer.Serilog.Managers
 {
     public class UserSettingsManager
     {
-        private static readonly Lazy<UserSettingsManager> _instance =
+        private static readonly Lazy<UserSettingsManager> Instance =
             new Lazy<UserSettingsManager>(() => new UserSettingsManager());
         private static readonly JsonSerializerOptions SerializerOptions = new JsonSerializerOptions
         {
@@ -16,8 +16,9 @@ namespace Analogy.LogViewer.Serilog.Managers
             PropertyNameCaseInsensitive = true,
             ReadCommentHandling = JsonCommentHandling.Skip,
         };
+        private static readonly SerilogSettingsJsonSerializerContext SerializerContext = new SerilogSettingsJsonSerializerContext(SerializerOptions);
 
-        public static UserSettingsManager UserSettings { get; set; } = _instance.Value;
+        public static UserSettingsManager UserSettings { get; set; } = Instance.Value;
         private string LocalSettingFileName { get; } = "AnalogySerilogSettings.json";
 
         public string SerilogPerUserFileSetting => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Analogy.LogViewer", LocalSettingFileName);
@@ -40,7 +41,7 @@ namespace Analogy.LogViewer.Serilog.Managers
                 try
                 {
                     string data = File.ReadAllText(localSettingFileName);
-                    Settings = JsonSerializer.Deserialize<SerilogSettings>(data, SerializerOptions) ?? new SerilogSettings();
+                    Settings = JsonSerializer.Deserialize(data, SerializerContext.SerilogSettings) ?? new SerilogSettings();
                     if (string.IsNullOrEmpty(Settings.FileOpenDialogFilters))
                     {
                         Settings.FileOpenDialogFilters = "All Supported formats (*.Clef;*.log;*.gz)|*.clef;*.log;*.gz;*.zip|Clef format (*.clef)|*.clef|Plain log text file (*.log)|*.log|GZIP file (*.gz)|*.gz|ZIP file (*.zip)|*.zip";
@@ -80,7 +81,7 @@ namespace Analogy.LogViewer.Serilog.Managers
             {
                 if (Settings.UseApplicationFolderForSettings)
                 {
-                    File.WriteAllText(LocalSettingFileName, JsonSerializer.Serialize(Settings, SerializerOptions));
+                    File.WriteAllText(LocalSettingFileName, JsonSerializer.Serialize(Settings, SerializerContext.SerilogSettings));
                 }
                 else
                 {
@@ -95,7 +96,7 @@ namespace Analogy.LogViewer.Serilog.Managers
                             LogManager.Instance.LogError($"Error deleting local file: {e.Message}");
                         }
                     }
-                    File.WriteAllText(SerilogPerUserFileSetting, JsonSerializer.Serialize(Settings, SerializerOptions));
+                    File.WriteAllText(SerilogPerUserFileSetting, JsonSerializer.Serialize(Settings, SerializerContext.SerilogSettings));
                 }
             }
             catch (Exception e)

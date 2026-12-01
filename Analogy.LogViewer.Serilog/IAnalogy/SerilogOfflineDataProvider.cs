@@ -21,7 +21,7 @@ namespace Analogy.LogViewer.Serilog.IAnalogy
     public class SerilogOfflineDataProvider : OfflineDataProvider
     {
         public override Guid Id { get; set; } = new Guid("D89318C6-306A-48D9-90A0-7C2C49EFDA82");
-        public override string OptionalTitle { get; set; } = "Serilog offline reader";
+        public override string? OptionalTitle { get; set; } = "Serilog offline reader";
         public override bool CanSaveToLogFile { get; set; }
         public override string FileOpenDialogFilters { get; set; } = UserSettingsManager.UserSettings.Settings.FileOpenDialogFilters;
         public override string FileSaveDialogFilters { get; set; } = string.Empty;

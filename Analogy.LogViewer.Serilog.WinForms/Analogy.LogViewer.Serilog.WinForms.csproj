@@ -23,6 +23,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<Compile Remove="ChangeLogList.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Analogy.CommonUtilities" />
 		<PackageReference Include="Analogy.LogViewer.Interfaces" />
 		<PackageReference Include="Analogy.LogViewer.Interfaces.Winforms" />

@@ -1,8 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net11.0;net10.0;net48</TargetFrameworks>
-		<VersionPrefix>10.0.0</VersionPrefix>
+		<VersionPrefix>10.0.0.1</VersionPrefix>
 		<VersionSuffix></VersionSuffix>
 		<Authors>Lior Banai</Authors>
 		<Company>Analogy.LogViewer</Company>
@@ -11,7 +11,9 @@
 		<PackageIcon>AnalogySerilog.png</PackageIcon>
 		<RepositoryUrl>https://github.com/Analogy-LogViewer/Analogy.LogViewer.Serilog</RepositoryUrl>
 	</PropertyGroup>
-
+	<PropertyGroup Condition=" '$(TargetFramework)' == 'net11.0' or '$(TargetFramework)' == 'net10.0' ">
+		<IsAotCompatible>true</IsAotCompatible>
+	</PropertyGroup>
 	<ItemGroup>
 		<None Include="..\Assets\AnalogySerilog.png">
 			<Pack>True</Pack>
