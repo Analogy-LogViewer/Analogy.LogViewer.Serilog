@@ -8,7 +8,7 @@
     <PackageVersion Include="Analogy.LogServer.Clients" Version="10.0.0" />
     <PackageVersion Include="Analogy.LogViewer.Interfaces" Version="10.0.0" />
     <PackageVersion Include="Analogy.LogViewer.Interfaces.Winforms" Version="10.0.0" />
-    <PackageVersion Include="Analogy.LogViewer.Serilog" Version="9.0.7" />
+    <PackageVersion Include="Analogy.LogViewer.Serilog" Version="10.0.0" />
     <PackageVersion Include="Analogy.LogViewer.Serilog.Sinks" Version="10.0.0.1" />
     <PackageVersion Include="Analogy.LogViewer.Template" Version="10.0.0.1" />
     <PackageVersion Include="Analogy.LogViewer.Template.WinForms" Version="10.0.0.1" />
