@@ -13,8 +13,8 @@
     <PackageVersion Include="Analogy.LogViewer.Template" Version="10.0.2" />
     <PackageVersion Include="Analogy.LogViewer.Template.WinForms" Version="10.0.2" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.357" />
-    <PackageVersion Include="Meziantou.Polyfill" Version="1.0.176" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.362" />
+    <PackageVersion Include="Meziantou.Polyfill" Version="1.0.177" />
     <PackageVersion Include="Microsoft.Bcl.HashCode" Version="6.0.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
