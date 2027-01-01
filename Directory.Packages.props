@@ -13,15 +13,15 @@
     <PackageVersion Include="Analogy.LogViewer.Template" Version="10.0.2" />
     <PackageVersion Include="Analogy.LogViewer.Template.WinForms" Version="10.0.2" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.362" />
-    <PackageVersion Include="Meziantou.Polyfill" Version="1.0.177" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.367" />
+    <PackageVersion Include="Meziantou.Polyfill" Version="1.0.179" />
     <PackageVersion Include="Microsoft.Bcl.HashCode" Version="6.0.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
     <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
     <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
     <PackageVersion Include="System.Text.Json" Version="11.0.1" />
-    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.0" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.1" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageVersion Include="Serilog.Enrichers.CorrelationId" Version="3.0.1" />
